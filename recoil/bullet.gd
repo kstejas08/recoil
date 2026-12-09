@@ -1,7 +1,7 @@
 extends Area2D
 
 @export var speed: float = 1000.0
-@export var return_speed: float = 650.0
+@export var return_speed: float = 400.0
 @export var lifetime: float = 2.0
 
 var direction: Vector2 = Vector2.RIGHT

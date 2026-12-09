@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://cbe21ewnte81i"]
+
+[ext_resource type="Script" uid="uid://qcvi2to56f1u" path="res://menu.gd" id="1_lti8b"]
+
+[node name="Menu" type="Control" unique_id=1578693167]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_lti8b")
+
+[node name="Title" type="Label" parent="." unique_id=1901278826]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 23.0
+
+[node name="Instructions" type="Label" parent="." unique_id=1718640653]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 23.0
+
+[node name="StartButton" type="Button" parent="." unique_id=1701704975]
+layout_mode = 0
+offset_right = 8.0
+offset_bottom = 8.0

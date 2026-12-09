@@ -11,7 +11,7 @@ const BULLET_SCENE = preload("res://bullet.tscn")
 @onready var gun_sprite: Sprite2D = $GunPivot/GunSprite
 @onready var muzzle: Marker2D = $GunPivot/Muzzle
 var firing_cooldown: float = 0.0
-var health: int = 3
+var health: int = 10
 var invulnerability_left: float = 0.0
 
 func _ready() -> void:
@@ -57,26 +57,40 @@ func aim_gun() -> void:
 	gun_pivot.global_rotation = aim.angle()
 	gun_sprite.flip_v = aim.x < 0.0
 
-	# Keep the gun visible at every aiming angle.
 	gun_pivot.z_index = 1
 func fire() -> void:
 	var direction: Vector2 = Vector2.RIGHT.rotated(
 		gun_pivot.global_rotation
 	)
 
-	# Create an independent bullet in the arena.
-	var bullet: Area2D = BULLET_SCENE.instantiate()
-	bullet.set("direction", direction)
-	get_tree().current_scene.add_child(bullet)
-	bullet.global_position = muzzle.global_position
+	var sideways: Vector2 = Vector2(-direction.y, direction.x)
 
-	# Push the astronaut backwards.
+	for index in range(bullet_count):
+		var centered_index: float = (
+			float(index) - float(bullet_count - 1) / 2.0
+		)
+
+		var spread_angle: float = deg_to_rad(
+			centered_index * 10.0
+		)
+
+		var bullet_direction: Vector2 = direction.rotated(
+			spread_angle
+		)
+
+		var bullet: Area2D = BULLET_SCENE.instantiate()
+		bullet.set("direction", bullet_direction)
+
+		get_tree().current_scene.add_child(bullet)
+
+		bullet.global_position = (
+			muzzle.global_position
+			+ sideways * centered_index * 6.0
+		)
+
 	velocity -= direction * recoil_strength
 	firing_cooldown = firing_interval
-
-	# Kick the gun backwards.
 	gun_sprite.position.x = 14.0
-
 
 func bounce_at_edges() -> void:
 	var arena: Rect2 = get_viewport_rect().grow(-32.0)
@@ -99,8 +113,33 @@ func take_damage(amount: int = 1) -> void:
 		return
 
 	health = maxi(health - amount, 0)
-	invulnerability_left = 1.2
+	invulnerability_left = 1.8
 	health_changed.emit(health)
 
 	if health == 0:
 		died.emit()
+var power_level: int = 1
+var bullet_count: int = 1
+func set_power_level(new_level: int) -> void:
+	power_level = clampi(new_level, 1, 11)
+
+	recoil_strength = 180.0 + float(power_level - 1) * 20.0
+	maximum_speed = 650.0 + float(power_level - 1) * 15.0
+
+	firing_interval = maxf(
+		0.13,
+		0.30 - float(power_level - 1) * 0.017
+	)
+
+	if power_level <= 3:
+		gun_sprite.frame = 4
+		bullet_count = 1
+	elif power_level <= 6:
+		gun_sprite.frame = 5
+		bullet_count = 1
+	elif power_level <= 9:
+		gun_sprite.frame = 6
+		bullet_count = 2
+	else:
+		gun_sprite.frame = 7
+		bullet_count = 3

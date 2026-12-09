@@ -22,3 +22,7 @@ offset_bottom = 23.0
 [node name="RestartButton" type="Button" parent="HUD" unique_id=383507357]
 offset_right = 8.0
 offset_bottom = 8.0
+
+[node name="PowerLabel" type="Label" parent="HUD" unique_id=1724284620]
+offset_right = 40.0
+offset_bottom = 23.0

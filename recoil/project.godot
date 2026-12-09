@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="recoil"
-run/main_scene="uid://c7nwx6ji50ljj"
+run/main_scene="uid://cbe21ewnte81i"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
