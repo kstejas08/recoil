@@ -28,3 +28,6 @@ texture = ExtResource("1_4flbx")
 hframes = 4
 vframes = 4
 frame = 4
+
+[node name="Muzzle" type="Marker2D" parent="GunPivot" unique_id=1208021366]
+position = Vector2(40, 0)

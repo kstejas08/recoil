@@ -1,5 +1,5 @@
 extends CharacterBody2D
-
+const BULLET_SCENE = preload("res://bullet.tscn")
 @export var recoil_strength: float = 180.0
 @export var maximum_speed: float = 650.0
 @export var drag: float = 90.0
@@ -7,7 +7,7 @@ extends CharacterBody2D
 
 @onready var gun_pivot: Node2D = $GunPivot
 @onready var gun_sprite: Sprite2D = $GunPivot/GunSprite
-
+@onready var muzzle: Marker2D = $GunPivot/Muzzle
 var firing_cooldown: float = 0.0
 
 
@@ -62,10 +62,17 @@ func fire() -> void:
 		gun_pivot.global_rotation
 	)
 
+	# Create an independent bullet in the arena.
+	var bullet: Area2D = BULLET_SCENE.instantiate()
+	bullet.set("direction", direction)
+	get_tree().current_scene.add_child(bullet)
+	bullet.global_position = muzzle.global_position
+
+	# Push the astronaut backwards.
 	velocity -= direction * recoil_strength
 	firing_cooldown = firing_interval
 
-	# Small visual kick towards the astronaut.
+	# Kick the gun backwards.
 	gun_sprite.position.x = 14.0
 
 
