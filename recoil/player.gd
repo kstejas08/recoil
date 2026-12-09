@@ -1,4 +1,6 @@
 extends CharacterBody2D
+signal health_changed(current_health: int)
+signal died
 const BULLET_SCENE = preload("res://bullet.tscn")
 @export var recoil_strength: float = 180.0
 @export var maximum_speed: float = 650.0
@@ -9,13 +11,21 @@ const BULLET_SCENE = preload("res://bullet.tscn")
 @onready var gun_sprite: Sprite2D = $GunPivot/GunSprite
 @onready var muzzle: Marker2D = $GunPivot/Muzzle
 var firing_cooldown: float = 0.0
-
+var health: int = 3
+var invulnerability_left: float = 0.0
 
 func _ready() -> void:
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
+	add_to_group("player")
 
 
 func _physics_process(delta: float) -> void:
+	invulnerability_left = maxf(invulnerability_left - delta, 0.0)
+
+	if invulnerability_left > 0.0:
+		$Body.modulate = Color(1.0, 0.4, 0.4)
+	else:
+		$Body.modulate = Color.WHITE
 	aim_gun()
 
 	firing_cooldown = maxf(firing_cooldown - delta, 0.0)
@@ -44,19 +54,11 @@ func aim_gun() -> void:
 	if aim.length_squared() < 1.0:
 		return
 
-	# Rotate only the gun; the astronaut stays upright.
 	gun_pivot.global_rotation = aim.angle()
-
-	# Keep the gun from appearing upside down when aiming left.
 	gun_sprite.flip_v = aim.x < 0.0
 
-	# Draw the gun behind the astronaut when aiming upwards.
-	if aim.y < 0.0:
-		gun_pivot.z_index = -1
-	else:
-		gun_pivot.z_index = 1
-
-
+	# Keep the gun visible at every aiming angle.
+	gun_pivot.z_index = 1
 func fire() -> void:
 	var direction: Vector2 = Vector2.RIGHT.rotated(
 		gun_pivot.global_rotation
@@ -92,3 +94,13 @@ func bounce_at_edges() -> void:
 	elif position.y > arena.end.y:
 		position.y = arena.end.y
 		velocity.y = -absf(velocity.y) * 0.8
+func take_damage(amount: int = 1) -> void:
+	if health <= 0 or invulnerability_left > 0.0:
+		return
+
+	health = maxi(health - amount, 0)
+	invulnerability_left = 1.2
+	health_changed.emit(health)
+
+	if health == 0:
+		died.emit()

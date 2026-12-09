@@ -1,8 +1,24 @@
 [gd_scene format=3 uid="uid://c7nwx6ji50ljj"]
 
+[ext_resource type="Script" uid="uid://dqxuvpii4tjd6" path="res://main.gd" id="1_0xm2m"]
 [ext_resource type="PackedScene" uid="uid://bujp34x5h1yn6" path="res://player.tscn" id="1_ig7tw"]
 
 [node name="Main" type="Node2D" unique_id=1154170961]
+script = ExtResource("1_0xm2m")
 
 [node name="Player" parent="." unique_id=212460918 instance=ExtResource("1_ig7tw")]
 position = Vector2(576, 324)
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=2082662809]
+
+[node name="HealthLabel" type="Label" parent="HUD" unique_id=678368431]
+offset_right = 40.0
+offset_bottom = 23.0
+
+[node name="GameOverLabel" type="Label" parent="HUD" unique_id=1109469921]
+offset_right = 40.0
+offset_bottom = 23.0
+
+[node name="RestartButton" type="Button" parent="HUD" unique_id=383507357]
+offset_right = 8.0
+offset_bottom = 8.0
