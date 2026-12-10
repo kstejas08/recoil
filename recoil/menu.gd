@@ -52,14 +52,14 @@ func _draw() -> void:
 	var screen_scale: Vector2 = get_viewport_rect().size / Vector2(1152, 648)
 	draw_set_transform(Vector2.ZERO, 0.0, screen_scale)
 
-	# Only a six-pixel float. The centre stays clear for the menu.
+	# part 1
 	var bob: float = sin(animation_time * 1.2) * 6.0
 	_draw_frame(0, Vector2(100, 280 + bob), Vector2(128, 128))
 	_draw_frame(4, Vector2(150, 330 + bob), Vector2(100, 100))
 	_draw_frame(8, Vector2(970, 300 + sin(animation_time) * 3.0), Vector2(80, 80))
 	_draw_frame(11, Vector2(1000, 450 + sin(animation_time + 1.7) * 3.0), Vector2(64, 64))
 
-	# Three small stars brighten gently; there are no flashing effects.
+	# part 2
 	var stars: Array[Vector2] = [Vector2(112, 168), Vector2(328, 472), Vector2(808, 60)]
 	for index in range(stars.size()):
 		var alpha: float = 0.35 + 0.25 * sin(animation_time * 0.9 + float(index) * 2.0)

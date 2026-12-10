@@ -22,7 +22,6 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	var arena: Rect2 = get_viewport_rect().grow(-8.0)
 
-	# Keep shots spawned near an edge inside the arena.
 	global_position = global_position.clamp(
 		arena.position, arena.end
 	)
@@ -45,8 +44,6 @@ func _physics_process(delta: float) -> void:
 		arena.position, arena.end
 	)
 
-	# Outgoing bullets detect enemies only.
-	# Returning bullets detect enemies AND the player.
 	var hit_mask: int = 2
 
 	if has_bounced:
@@ -78,7 +75,7 @@ func _physics_process(delta: float) -> void:
 	global_position = end_position
 
 	if touches_x or touches_y:
-		# A second boundary hit removes the bullet.
+	
 		if has_bounced:
 			queue_free()
 			return
@@ -101,9 +98,7 @@ func activate_return() -> void:
 	has_bounced = true
 	speed = return_speed
 
-	# Give the returning shot a fresh lifetime.
 	age = 0.0
 	rotation = direction.angle()
 
-	# Reuse the same sprite, tinted red.
 	modulate = Color(1.0, 0.2, 0.2)

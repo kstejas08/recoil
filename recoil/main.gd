@@ -2,38 +2,38 @@ extends Node2D
 
 const ENEMY_SCENE = preload("res://enemy.tscn")
 
-const POWER_STEP_TIME: float = 8.0
+const POWER_STEP_TIME: float =8.0
 const OVERDRIVE_TIME: float = 20.0
 
 @onready var player: CharacterBody2D = $Player
 @onready var health_label: Label = $HUD/HealthLabel
-@onready var power_label: Label = $HUD/PowerLabel
-@onready var game_over_label: Label = $HUD/GameOverLabel
-@onready var restart_button: Button = $HUD/RestartButton
+@onready var power_label: Label =$HUD/PowerLabel
+@onready var game_over_label: Label =$HUD/GameOverLabel
+@onready var restart_button: Button =$HUD/RestartButton
 
-var elapsed: float = 0.0
+var elapsed: float =0.0
 var power_level: int = 1
-var spawn_clock: float = 0.0
+var spawn_clock: float =0.0
 var game_over: bool = false
 
 
 func _ready() -> void:
-	health_label.position = Vector2(24, 18)
+	health_label.position =Vector2(24, 18)
 	health_label.add_theme_font_size_override("font_size", 24)
 
 	power_label.position = Vector2(24, 52)
 	power_label.add_theme_font_size_override("font_size", 22)
 
-	game_over_label.position = Vector2(326, 250)
+	game_over_label.position= Vector2(326, 250)
 	game_over_label.size = Vector2(500, 60)
-	game_over_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	game_over_label.horizontal_alignment= HORIZONTAL_ALIGNMENT_CENTER
 	game_over_label.add_theme_font_size_override("font_size", 32)
 	game_over_label.hide()
 
 	restart_button.position = Vector2(496, 324)
 	restart_button.size = Vector2(160, 48)
-	restart_button.text = "Try Again"
-	restart_button.process_mode = Node.PROCESS_MODE_ALWAYS
+	restart_button.text ="Try Again"
+	restart_button.process_mode =Node.PROCESS_MODE_ALWAYS
 	restart_button.hide()
 
 	player.connect("health_changed", _update_health)
@@ -60,18 +60,15 @@ func _process(delta: float) -> void:
 		finish_game(true)
 		return
 
-	var next_level: int = mini(
-		11,
-		1 + floori(elapsed / POWER_STEP_TIME)
-	)
+	var next_level: int = mini(11,1 + floori(elapsed / POWER_STEP_TIME))
 
 	if next_level != power_level:
-		power_level = next_level
+		power_level =next_level
 		player.call("set_power_level", power_level)
 
 	update_power_display()
 
-	# Drones arrive more frequently as power increases.
+	#part1(Spawn enemies faster as power increases)
 	var spawn_interval: float = maxf(
 		0.9,
 		2.4 - float(power_level - 1) * 0.15
@@ -85,7 +82,7 @@ func _process(delta: float) -> void:
 
 
 func update_power_display() -> void:
-	if power_level == 11:
+	if power_level ==11:
 		var remaining: int = maxi(
 			0,
 			ceili(
@@ -123,25 +120,13 @@ func spawn_enemy() -> void:
 
 	match randi_range(0, 3):
 		0:
-			spawn_position = Vector2(
-				arena.position.x,
-				randf_range(arena.position.y, arena.end.y)
-			)
+			spawn_position = Vector2(arena.position.x,randf_range(arena.position.y, arena.end.y))
 		1:
-			spawn_position = Vector2(
-				arena.end.x,
-				randf_range(arena.position.y, arena.end.y)
-			)
+			spawn_position = Vector2(arena.end.x,randf_range(arena.position.y, arena.end.y))
 		2:
-			spawn_position = Vector2(
-				randf_range(arena.position.x, arena.end.x),
-				arena.position.y
-			)
+			spawn_position = Vector2(randf_range(arena.position.x, arena.end.x),arena.position.y)
 		3:
-			spawn_position = Vector2(
-				randf_range(arena.position.x, arena.end.x),
-				arena.end.y
-			)
+			spawn_position = Vector2(randf_range(arena.position.x, arena.end.x),arena.end.y)
 
 	if spawn_position.distance_to(player.global_position) < 180.0:
 		return
@@ -149,7 +134,7 @@ func spawn_enemy() -> void:
 	var enemy: CharacterBody2D = ENEMY_SCENE.instantiate()
 	enemy.position = spawn_position
 
-	# Unlock additional drone colours at powers 4, 7 and 10.
+	#part2(Unlock another drone variant every three power levels)
 	var unlocked_variant: int = mini(
 		3,
 		floori(float(power_level - 1) / 3.0)
@@ -165,20 +150,17 @@ func spawn_enemy() -> void:
 		55.0 + float(power_level) * 3.0 + float(variant) * 8.0
 	)
 
-	# Orange drones need two hits.
-	if variant == 1:
+	# part 3 (Give the second drone variant two health points)
+	if variant ==1:
 		enemy.set("health", 2)
 
 	add_child(enemy)
-
-
 func _update_health(current_health: int) -> void:
 	health_label.text = "HEALTH: %d / 10" % current_health
 
 
 func _on_player_died() -> void:
 	finish_game(false)
-
 
 func finish_game(won: bool) -> void:
 	if game_over:

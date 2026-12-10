@@ -30,7 +30,7 @@ func _physics_process(delta: float) -> void:
 
 	firing_cooldown = maxf(firing_cooldown - delta, 0.0)
 
-	# Return the gun to its normal position after each kick.
+	# part 1
 	gun_sprite.position.x = move_toward(
 		gun_sprite.position.x, 18.0, 60.0 * delta
 	)
@@ -67,16 +67,13 @@ func fire() -> void:
 
 	for index in range(bullet_count):
 		var centered_index: float = (
-			float(index) - float(bullet_count - 1) / 2.0
-		)
+			float(index) - float(bullet_count - 1) / 2.0)
 
 		var spread_angle: float = deg_to_rad(
-			centered_index * 10.0
-		)
+			centered_index * 10.0)
 
 		var bullet_direction: Vector2 = direction.rotated(
-			spread_angle
-		)
+			spread_angle)
 
 		var bullet: Area2D = BULLET_SCENE.instantiate()
 		bullet.set("direction", bullet_direction)
@@ -91,6 +88,7 @@ func fire() -> void:
 	velocity -= direction * recoil_strength
 	firing_cooldown = firing_interval
 	gun_sprite.position.x = 14.0
+	get_node("/root/GameAudio").call("play_shot")
 
 func bounce_at_edges() -> void:
 	var arena: Rect2 = get_viewport_rect().grow(-32.0)
@@ -113,6 +111,7 @@ func take_damage(amount: int = 1) -> void:
 		return
 
 	health = maxi(health - amount, 0)
+	get_node("/root/GameAudio").call("play_hurt")
 	invulnerability_left = 1.8
 	health_changed.emit(health)
 
@@ -128,8 +127,7 @@ func set_power_level(new_level: int) -> void:
 
 	firing_interval = maxf(
 		0.13,
-		0.30 - float(power_level - 1) * 0.017
-	)
+		0.30 - float(power_level - 1) * 0.017)
 
 	if power_level <= 3:
 		gun_sprite.frame = 4

@@ -1,0 +1,15 @@
+RECOIL: BACKFIRE - Audio credits
+
+Shooting and damage effects:
+Kenney - Sci-Fi Sounds (1.0)
+Files: laserSmall_000.ogg, impactMetal_000.ogg
+Source: https://kenney.nl/assets/sci-fi-sounds
+License: CC0 1.0. The original Kenney license is included as Kenney-License.txt.
+
+Background music:
+SpacyLoop by ElectronicFreaker
+File: SpacyLoop.ogg
+Source: https://opengameart.org/content/spacyloop
+License: CC0 1.0, as stated on the author's download page.
+
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
